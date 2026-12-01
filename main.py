@@ -39,7 +39,7 @@ class ApiCall:
         self.tz_last_datetime = f'UTC{self.data_last_datetime[-6:]}'
         #
         self.first_date = f'{self.data_first_datetime[:10]}'
-        print(self.first_date)
+
         #getting indexnumber of the weekday to convert it to str
         self.first_date_weekday=weekdays[dt(int(self.first_date[:4]),int(self.first_date[5:7]),int(self.first_date[8:10])).weekday()]
 
@@ -49,7 +49,7 @@ class ApiCall:
         if self.first_date == self.last_date:
             self.timespan = 1  # 1 day
         else:
-            self.timespan = 2  # 1 day
+            self.timespan = 2  # 2 days
             self.last_date_weekday=weekdays[dt(int(self.last_date[:4]),int(self.last_date[5:7]),int(self.last_date[8:10])).weekday()]
 
 
@@ -95,7 +95,7 @@ class ApiCall:
                     if entry['value'] >= y_max_1: y_max_1 = entry['value']
 
                     else:pass
-                print(y_max_1)
+
 
             elif entry['dateTimeFrom'][8:10] == self.last_date[8:10]:
                 y_data_array_2.append(entry['value'])
@@ -142,40 +142,38 @@ class ApiCall:
         x_marker_array, y_data_array_1,y_data_array_2,x_data_array_1,x_data_array_2,y_sum_1,y_avg_1,y_min_1,y_max_1,y_sum_2,y_avg_2,y_min_2,y_max_2 = self.make_arrays()
 
         today_date=str(self.today_date)
-        date_formatted = today_date[8:10]+'-'+today_date[5:7]+'-'+today_date[:4]
-        filename = f'{date_formatted}.pdf'
-        print(filename)
-        print(y_max_1)
+        today_date_formatted = today_date[8:10]+'-'+today_date[5:7]+'-'+today_date[:4]
+        tomorrow_date=str(self.last_date)
+        tomorrow_date_formatted =  tomorrow_date[8:10]+'-'+tomorrow_date[5:7]+'-'+tomorrow_date[:4]
+
+        filename = f'{today_date_formatted}.png'
 
         fig, axs = plt.subplots(2)
         plt.tight_layout()
-        axs[0].plot(x_data_array_1,y_data_array_1)
-        if y_data_array_2: axs[1].plot(x_data_array_2,y_data_array_2)
 
         bottom_border_1 = 0#((round(y_min_1) // 10) * 10) +5
         bottom_border_2 = 0#((round(y_min_2) // 10) * 10) +5
 
-        print(y_min_1,y_max_1)
         top_border_1 = ((round(y_max_1) // 10) *10)+10
         top_border_2 = ((round(y_max_2) // 10) *10)+10
-        axs[0].bar(x_data_array_1, y_data_array_1, width=1)
-        print(top_border_1)
-        #bottom_border = ((round(min_today) // 10) * 10) - 5
-        #top_border_1=30
 
-        axs[0].set(xlim=(0, 24), xticks=(x_marker_array), ylim=(bottom_border_1, top_border_1),
-               yticks=np.arange(bottom_border_1, top_border_1+5, 5))
+        axs[0].bar(x_data_array_1, y_data_array_1, width=0.5, color = 'black')
+        axs[0].set(xlim=(0, 24), xticks=x_marker_array, ylim=(bottom_border_1, top_border_1),
+               yticks=np.arange(bottom_border_1, top_border_1+5, 10))
+        axs[0].set_title(f'{self.first_date_weekday}, {today_date_formatted[:10]}')
         if y_data_array_2:
-            axs[1].set(xlim=(0, 24), xticks=(x_marker_array), ylim=(bottom_border_2, top_border_2),
-               yticks=np.arange(bottom_border_2, top_border_2+5, 5))
-            axs[1].bar(x_data_array_2, y_data_array_2, width=0.25)
-        axs[0].set_title(f'{self.first_date_weekday}, {date_formatted[:10]}')
-        plt.grid(axis='both')
+            axs[1].bar(x_data_array_2, y_data_array_2, width=0.5, color = 'black')
+            axs[1].set(xlim=(0, 24), xticks=x_marker_array, ylim=(bottom_border_2, top_border_2),
+               yticks=np.arange(bottom_border_2, top_border_2+5, 10))
+            axs[1].set_title(f'{self.last_date_weekday}, {tomorrow_date_formatted[:10]}')
+        axs[0].grid(color='gray', linestyle='-', linewidth=0.2)
+        axs[1].grid(color='gray', linestyle='-', linewidth=0.2)
+
         plt.tight_layout()
+        plt.gcf().set_size_inches(6, 8)
+        plt.savefig(f'exports/{filename}', dpi=300, transparent=True,format='png')
 
-        plt.savefig(f'exports/{filename}', dpi=300, transparent=True)
-
-        plt.show()
+        #   plt.show()
 
 #https://matplotlib.org/stable/gallery/subplots_axes_and_figures/subplots_demo.html
 
@@ -251,6 +249,6 @@ class ApiCall:
 
 
 Smartcontrol = ApiCall("https://apis.smartenergy.at/tariffs/v1/Tariffs/smartCONTROL/prices")
-print(Smartcontrol)
+#print(Smartcontrol)
 #print(Smartcontrol.price)
 print(Smartcontrol.plot)
