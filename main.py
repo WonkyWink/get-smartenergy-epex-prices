@@ -39,7 +39,7 @@ class ApiCall:
         self.tz_last_datetime = f'UTC{self.data_last_datetime[-6:]}'
         #
         self.first_date = f'{self.data_first_datetime[:10]}'
-        print(self.first_date)
+
         #getting indexnumber of the weekday to convert it to str
         self.first_date_weekday=weekdays[dt(int(self.first_date[:4]),int(self.first_date[5:7]),int(self.first_date[8:10])).weekday()]
 
@@ -95,7 +95,7 @@ class ApiCall:
                     if entry['value'] >= y_max_1: y_max_1 = entry['value']
 
                     else:pass
-                print(y_max_1)
+
 
             elif entry['dateTimeFrom'][8:10] == self.last_date[8:10]:
                 y_data_array_2.append(entry['value'])
@@ -146,9 +146,7 @@ class ApiCall:
         tomorrow_date=str(self.last_date)
         tomorrow_date_formatted =  tomorrow_date[8:10]+'-'+tomorrow_date[5:7]+'-'+tomorrow_date[:4]
 
-        filename = f'{today_date_formatted}.pdf'
-        print(filename)
-        print(y_max_1)
+        filename = f'{today_date_formatted}.png'
 
         fig, axs = plt.subplots(2)
         plt.tight_layout()
@@ -173,7 +171,7 @@ class ApiCall:
 
         plt.tight_layout()
         plt.gcf().set_size_inches(6, 8)
-        plt.savefig(f'exports/{filename}', dpi=300, transparent=True)
+        plt.savefig(f'exports/{filename}', dpi=300, transparent=True,format='png')
 
         #   plt.show()
 
